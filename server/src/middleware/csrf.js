@@ -1,0 +1,66 @@
+const { doubleCsrf } = require('csrf-csrf');
+const config = require('../config/environment');
+
+// CSRF Protection using double submit cookie pattern
+// How it works:
+// 1. Server generates a CSRF token and sets it in a cookie
+// 2. Client reads the cookie and sends token in request header
+// 3. Server validates that header token matches cookie token
+
+const {
+  generateToken,          // Function to generate CSRF token
+  doubleCsrfProtection,   // Middleware to validate CSRF token
+} = doubleCsrf({
+  getSecret: () => config.CSRF_SECRET,
+  cookieName: 'x-csrf-token',
+  cookieOptions: {
+    httpOnly: false,        // Client needs to READ this cookie
+    sameSite: 'strict',
+    secure: config.isProd(),
+    path: '/',
+  },
+  getTokenFromRequest: (req) => {
+    // Token can come from header or body
+    return req.headers['x-csrf-token'] || req.body._csrf;
+  },
+});
+
+// Middleware to generate and send CSRF token
+// Client calls GET /api/auth/csrf-token first
+const csrfTokenGenerator = (req, res) => {
+  const token = generateToken(req, res);
+  res.json({
+    success: true,
+    message: 'CSRF token generated',
+    data: { csrfToken: token },
+  });
+};
+
+// Routes that should SKIP CSRF validation
+const csrfSkipRoutes = [
+  '/api/auth/login',
+  '/api/auth/register',
+  '/api/auth/csrf-token',
+];
+
+// Conditional CSRF middleware — skip for certain routes
+const conditionalCsrf = (req, res, next) => {
+  // Skip CSRF for GET, HEAD, OPTIONS requests (they're safe/idempotent)
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+    return next();
+  }
+
+  // Skip CSRF for specific routes
+  if (csrfSkipRoutes.includes(req.path)) {
+    return next();
+  }
+
+  // Apply CSRF protection
+  return doubleCsrfProtection(req, res, next);
+};
+
+module.exports = {
+  conditionalCsrf,
+  csrfTokenGenerator,
+  generateToken,
+};
