@@ -89,7 +89,11 @@ const getMe = asyncHandler(async (req, res) => {
     .populate('contestsCreated', 'title slug status startTime')
     .populate('contestsParticipated', 'title slug status startTime');
 
-  ApiResponse.send(res, 200, 'User profile retrieved', { user });
+  // Return consistent format with 'id' (matching login/register response)
+  const userData = user.toJSON();
+  userData.id = userData._id;
+
+  ApiResponse.send(res, 200, 'User profile retrieved', { user: userData });
 });
 
 // @desc    Get CSRF token

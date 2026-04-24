@@ -11,7 +11,7 @@ export const connectSocket = (): Socket => {
 
   socket = io(WS_URL, {
     withCredentials: true,
-    transports: ['websocket', 'polling'],
+    transports: ['polling', 'websocket'], // Start with polling (sends cookies reliably), then upgrade
     reconnection: true,
     reconnectionAttempts: 10,
     reconnectionDelay: 1000,

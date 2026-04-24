@@ -26,7 +26,7 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({ value, onChange, languag
   };
 
   return (
-    <div className="rounded-xl overflow-hidden border border-slate-700 flex-1">
+    <div className="rounded-xl overflow-hidden border border-slate-700 flex-1 w-full h-full">
       <Editor
         height="100%"
         language={monacoLanguageMap[language] || 'plaintext'}

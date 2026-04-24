@@ -21,7 +21,10 @@ const validate = (schema) => {
     }
 
     if (errors.length > 0) {
-      throw new ApiError(400, 'Validation failed', errors);
+      // console.log('🔍 VALIDATION DEBUG:');
+      // console.log('  Body received:', JSON.stringify(req.body, null, 2));
+      // console.log('  Errors:', errors);
+      return next(new ApiError(400, 'Validation failed', errors));
     }
 
     next();
@@ -88,17 +91,25 @@ const rules = {
   },
 
   // Must be a valid date
+  // Accepts ISO 8601 and datetime-local format (YYYY-MM-DDTHH:mm)
   isDate: (value, field) => {
-    if (value && !validator.isISO8601(String(value))) {
-      return `${field} must be a valid date`;
+    if (value) {
+      const dateStr = String(value);
+      const isValid = validator.isISO8601(dateStr) || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(dateStr);
+      if (!isValid) {
+        return `${field} must be a valid date`;
+      }
     }
     return null;
   },
 
-  // Must be a positive number
+  // Must be a positive number (also accepts numeric strings from form selects)
   isPositiveNumber: (value, field) => {
-    if (value !== undefined && (typeof value !== 'number' || value <= 0)) {
-      return `${field} must be a positive number`;
+    if (value !== undefined) {
+      const num = Number(value);
+      if (isNaN(num) || num <= 0) {
+        return `${field} must be a positive number`;
+      }
     }
     return null;
   },

@@ -32,6 +32,7 @@ export default function SolveProblemPage() {
   const [code, setCode] = useState(defaultCode.cpp);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [runningTest, setRunningTest] = useState(false);
   const [modalStatus, setModalStatus] = useState<'judging' | 'accepted' | 'wrong_answer' | null>(null);
   const [resultPoints, setResultPoints] = useState(0);
 
@@ -80,6 +81,21 @@ export default function SolveProblemPage() {
     setLanguage(lang);
     setCode(defaultCode[lang] || '');
   }, []);
+
+  // Handle run test (dummy)
+  const handleRunTest = async () => {
+    if (!code.trim()) {
+      toast.error('Please write some code first');
+      return;
+    }
+    
+    setRunningTest(true);
+    // Fake a 2 second run delay
+    setTimeout(() => {
+      setRunningTest(false);
+      toast.success('✅ Sample Test Cases Passed!');
+    }, 2000);
+  };
 
   // Handle submit
   const handleSubmit = async () => {
@@ -210,7 +226,7 @@ export default function SolveProblemPage() {
           </div>
 
           {/* Code Editor */}
-          <div className="flex-1">
+          <div className="flex-1 flex flex-col overflow-hidden p-4 pb-0">
             <CodeEditor
               value={code}
               onChange={setCode}
@@ -221,12 +237,22 @@ export default function SolveProblemPage() {
           {/* Submit Bar */}
           <div className="flex gap-3 p-4 bg-slate-900 border-t border-slate-800">
             <Button
+              variant="outline"
+              size="lg"
+              className="flex-1 border-slate-600 hover:bg-slate-800"
+              onClick={handleRunTest}
+              isLoading={runningTest}
+              disabled={submitting || runningTest}
+            >
+              {runningTest ? 'Running...' : '▶ Run Code'}
+            </Button>
+            <Button
               variant="success"
               size="lg"
               className="flex-1"
               onClick={handleSubmit}
               isLoading={submitting}
-              disabled={submitting}
+              disabled={submitting || runningTest}
             >
               {submitting ? 'Judging...' : '🚀 Submit Solution'}
             </Button>

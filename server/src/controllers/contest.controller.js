@@ -6,6 +6,7 @@ const asyncHandler = require('../utils/asyncHandler');
 // @route   POST /api/contests
 // @access  Private
 const createContest = asyncHandler(async (req, res) => {
+  // console.log('📦 Request body:', JSON.stringify(req.body, null, 2));
   const contest = await contestService.createContest(req.user.id, req.body);
 
   ApiResponse.send(res, 201, 'Contest created successfully', { contest });

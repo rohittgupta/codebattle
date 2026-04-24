@@ -26,17 +26,27 @@ export const ContestForm: React.FC = () => {
     e.preventDefault();
     try {
       setLoading(true);
-      const response: any = await contestAPI.create({
-        ...form,
-        duration: Number(form.duration),
-        
-        // Cast the string to your specific union type
-        visibility: form.visibility as 'public' | 'private', 
-      });
+      // Ensure proper types before sending
+      const payload = {
+        title: form.title.trim(),
+        description: form.description.trim(),
+        startTime: new Date(form.startTime).toISOString(), // Convert to proper ISO string
+        duration: Number(form.duration),                    // Ensure it's a number
+        visibility: form.visibility,
+      };
+
+      console.log('📤 Sending:', payload); // Debug — remove later
+      
+      const response: any = await contestAPI.create(payload);
+
       toast.success('Contest created successfully!');
       router.push(`/contests/${response.data.contest._id}`);
     } catch (err: any) {
-      toast.error(err.message || 'Failed to create contest');
+      // Show specific field errors if available (e.g., "description must be at least 10 characters")
+      const errorMsg = err.errors?.length > 0
+        ? err.errors.join(', ')
+        : err.message || 'Failed to create contest';
+      toast.error(errorMsg);
     } finally {
       setLoading(false);
     }

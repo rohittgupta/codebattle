@@ -65,16 +65,20 @@ class ContestService {
   }
 
   // Get contest by ID or slug
-  async getContestById(identifier) {
+    async getContestById(identifier) {
     let contest;
 
-    // Try finding by ID first, then by slug
     if (identifier.match(/^[0-9a-fA-F]{24}$/)) {
       contest = await Contest.findById(identifier)
         .populate('creator', 'username displayName')
         .populate('problems');
     } else {
-      contest = await Contest.findOne({ slug: identifier })
+      contest = await Contest.findOne({
+        $or: [
+          { slug: identifier },
+          { shareLink: identifier },
+        ],
+      })
         .populate('creator', 'username displayName')
         .populate('problems');
     }
@@ -84,14 +88,53 @@ class ContestService {
     }
 
     // Auto-update status based on current time
-    const currentStatus = contest.updateStatus();
-    if (contest.status !== currentStatus) {
+    const now = new Date();
+    let newStatus = contest.status;
+
+    if (now < contest.startTime) {
+      newStatus = 'upcoming';
+    } else if (now >= contest.startTime && now <= contest.endTime) {
+      newStatus = 'live';
+    } else if (now > contest.endTime) {
+      newStatus = 'ended';
+    }
+
+    if (contest.status !== newStatus) {
+      contest.status = newStatus;
       await contest.save();
     }
 
     return contest;
   }
 
+  // async getContestById(identifier) {
+  //   let contest;
+
+  //   // Try finding by ID first, then by slug
+  //   if (identifier.match(/^[0-9a-fA-F]{24}$/)) {
+  //     contest = await Contest.findById(identifier)
+  //       .populate('creator', 'username displayName')
+  //       .populate('problems');
+  //   } else {
+  //     contest = await Contest.findOne({ slug: identifier })
+  //       .populate('creator', 'username displayName')
+  //       .populate('problems');
+  //   }
+
+  //   if (!contest) {
+  //     throw ApiError.notFound('Contest not found');
+  //   }
+
+  //   // Auto-update status based on current time
+  //   const currentStatus = contest.updateStatus();
+  //   if (contest.status !== currentStatus) {
+  //     await contest.save();
+  //   }
+
+  //   return contest;
+  // }
+
+  
   // Update contest (only by creator)
   async updateContest(contestId, userId, updateData) {
     const contest = await Contest.findById(contestId);

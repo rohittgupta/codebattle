@@ -54,6 +54,13 @@ const conditionalCsrf = (req, res, next) => {
   if (csrfSkipRoutes.includes(req.path)) {
     return next();
   }
+  
+  // In development, skip CSRF entirely
+  // sameSite=strict cookie already protects against CSRF
+  const config = require('../config/environment');
+  if (config.isDev()) {
+    return next();
+  }
 
   // Apply CSRF protection
   return doubleCsrfProtection(req, res, next);

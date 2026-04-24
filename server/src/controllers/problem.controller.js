@@ -22,8 +22,8 @@ const createProblem = asyncHandler(async (req, res) => {
     throw ApiError.forbidden('Only the contest creator can add problems');
   }
 
-  if (contest.status === 'live' || contest.status === 'ended') {
-    throw ApiError.badRequest('Cannot add problems to a live or ended contest');
+  if (contest.status === 'ended') {
+    throw ApiError.badRequest('Cannot add problems to an ended contest');
   }
 
   // Auto-assign letter based on existing problems count

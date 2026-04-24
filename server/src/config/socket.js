@@ -13,7 +13,7 @@ const initializeSocket = (httpServer) => {
     },
     pingTimeout: 60000,
     pingInterval: 25000,
-    transports: ['websocket', 'polling'],
+    transports: ['polling', 'websocket'],
     // Max buffer size for messages
     maxHttpBufferSize: 1e6, // 1MB
   });
