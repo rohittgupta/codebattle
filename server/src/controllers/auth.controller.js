@@ -69,16 +69,28 @@ const login = asyncHandler(async (req, res) => {
 // @desc    Logout user (clear cookie)
 // @route   POST /api/auth/logout
 // @access  Private
+// const logout = asyncHandler(async (req, res) => {
+//   // Clear the token cookie
+//   res.cookie('token', 'none', {
+//     expires: new Date(Date.now() + 5 * 1000), // Expires in 5 seconds
+//     httpOnly: true,
+//     sameSite: 'strict',
+//   });
+
+//   ApiResponse.send(res, 200, 'Logged out successfully');
+// });
 const logout = asyncHandler(async (req, res) => {
-  // Clear the token cookie
-  res.cookie('token', 'none', {
-    expires: new Date(Date.now() + 5 * 1000), // Expires in 5 seconds
+  res.cookie('token', '', {
     httpOnly: true,
-    sameSite: 'strict',
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
+    path: '/',
+    maxAge: 0,
   });
 
   ApiResponse.send(res, 200, 'Logged out successfully');
 });
+
 
 // @desc    Get current logged in user
 // @route   GET /api/auth/me

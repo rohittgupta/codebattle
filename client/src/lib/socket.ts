@@ -6,12 +6,46 @@ let socket: Socket | null = null;
 
 export const getSocket = (): Socket | null => socket;
 
+// export const connectSocket = (): Socket => {
+//   if (socket?.connected) return socket;
+
+//   socket = io(WS_URL, {
+//     withCredentials: true,
+//     transports: ['polling', 'websocket'], // Start with polling (sends cookies reliably), then upgrade
+//     reconnection: true,
+//     reconnectionAttempts: 10,
+//     reconnectionDelay: 1000,
+//     reconnectionDelayMax: 5000,
+//     timeout: 10000,
+//   });
+
+//   socket.on('connect', () => {
+//     console.log('🔌 Socket connected:', socket?.id);
+//   });
+
+//   socket.on('connect_error', (error) => {
+//     console.error('🔌 Socket connection error:', error.message);
+//   });
+
+//   socket.on('disconnect', (reason) => {
+//     console.log('🔌 Socket disconnected:', reason);
+//   });
+
+//   return socket;
+// };
+
 export const connectSocket = (): Socket => {
   if (socket?.connected) return socket;
 
+  // Don't connect if no cookies (not logged in)
+  if (typeof document !== 'undefined' && !document.cookie.includes('token=')) {
+    console.log('🔌 Socket: No auth token, skipping connection');
+    return socket as any;
+  }
+
   socket = io(WS_URL, {
     withCredentials: true,
-    transports: ['polling', 'websocket'], // Start with polling (sends cookies reliably), then upgrade
+    transports: ['websocket', 'polling'],
     reconnection: true,
     reconnectionAttempts: 10,
     reconnectionDelay: 1000,

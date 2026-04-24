@@ -36,13 +36,20 @@ const config = {
 
   // Cookies
   COOKIE_SECRET: process.env.COOKIE_SECRET,
+  // COOKIE_OPTIONS: {
+  //   httpOnly: true,                              // XSS protection — JS can't access
+  //   secure: process.env.NODE_ENV === 'production', // HTTPS only in production
+  //   sameSite: 'strict',                          // CSRF protection
+  //   maxAge: 7 * 24 * 60 * 60 * 1000,            // 7 days
+  //   path: '/',
+  // },
   COOKIE_OPTIONS: {
-    httpOnly: true,                              // XSS protection — JS can't access
-    secure: process.env.NODE_ENV === 'production', // HTTPS only in production
-    sameSite: 'strict',                          // CSRF protection
-    maxAge: 7 * 24 * 60 * 60 * 1000,            // 7 days
-    path: '/',
-  },
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
+  path: '/',
+  maxAge: 7 * 24 * 60 * 60 * 1000,  // 7 days
+},
 
   // CSRF
   CSRF_SECRET: process.env.CSRF_SECRET || 'csrf-secret-default',
