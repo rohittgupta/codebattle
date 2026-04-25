@@ -237,7 +237,7 @@ export default function SolveProblemPage() {
           {/* Submit Bar */}
           <div className="flex gap-3 p-4 bg-slate-900 border-t border-slate-800">
             <Button
-              variant="outline"
+              variant="ghost"
               size="lg"
               className="flex-1 border-slate-600 hover:bg-slate-800"
               onClick={handleRunTest}

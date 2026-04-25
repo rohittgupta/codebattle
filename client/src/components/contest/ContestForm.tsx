@@ -32,7 +32,7 @@ export const ContestForm: React.FC = () => {
         description: form.description.trim(),
         startTime: new Date(form.startTime).toISOString(), // Convert to proper ISO string
         duration: Number(form.duration),                    // Ensure it's a number
-        visibility: form.visibility,
+        visibility: form.visibility as 'public' | 'private',
       };
 
       console.log('📤 Sending:', payload); // Debug — remove later

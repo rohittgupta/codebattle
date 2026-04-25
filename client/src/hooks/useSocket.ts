@@ -15,6 +15,9 @@ export const useSocket = (contestId?: string) => {
 
     const socket = connectSocket();
 
+    // connectSocket returns null when no auth token exists yet
+    if (!socket) return;
+
     socket.on('connect', () => setConnected(true));
     socket.on('disconnect', () => setConnected(false));
 
