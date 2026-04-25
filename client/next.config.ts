@@ -12,10 +12,6 @@
 const nextConfig = {
   reactStrictMode: true,
   output: 'standalone',
-  // Suppress hydration warnings in dev
-  experimental: {
-    missingSuspenseWithCSRBailout: false,
-  },
 };
 
 module.exports = nextConfig;
