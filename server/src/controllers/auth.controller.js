@@ -82,8 +82,8 @@ const login = asyncHandler(async (req, res) => {
 const logout = asyncHandler(async (req, res) => {
   res.cookie('token', '', {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
+    secure: process.env.HTTPS_ENABLED === 'true',
+    sameSite: process.env.NODE_ENV === 'production' ? 'lax' : 'lax',
     path: '/',
     maxAge: 0,
   });

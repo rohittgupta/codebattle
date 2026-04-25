@@ -16,7 +16,7 @@ const {
   cookieOptions: {
     httpOnly: false,        // Client needs to READ this cookie
     sameSite: 'strict',
-    secure: config.isProd(),
+    secure: process.env.HTTPS_ENABLED === 'true',
     path: '/',
   },
   getTokenFromRequest: (req) => {
