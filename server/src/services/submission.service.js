@@ -134,7 +134,8 @@ class SubmissionService {
     // Emit socket events
     if (io) {
       // Notify the user about their result
-      io.to(`user:${submission.user._id}`).emit('submission_result', {
+      console.log(`📡 Emitting submission_result to room user:${submission.user._id}`);
+      io.to(`user:${submission.user._id.toString()}`).emit('submission_result', {
         submissionId: submission._id,
         problemId: submission.problem._id,
         problemLetter: submission.problem.letter,
@@ -145,7 +146,8 @@ class SubmissionService {
       });
 
       // Notify everyone in the contest about leaderboard update
-      io.to(`contest:${submission.contest}`).emit('leaderboard_update', {
+      console.log(`📡 Emitting leaderboard_update to room contest:${submission.contest}`);
+      io.to(`contest:${submission.contest.toString()}`).emit('leaderboard_update', {
         userId: submission.user._id,
         username: submission.user.username,
         displayName: submission.user.displayName,

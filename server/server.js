@@ -46,40 +46,54 @@ const startServer = async () => {
   }
 };
 
-// ===== GRACEFUL SHUTDOWN =====
-const shutdown = async (signal) => {
-  console.log(`\n${signal} received. Starting graceful shutdown...`);
+// ============================
+// GRACEFUL SHUTDOWN
+// ============================
+const gracefulShutdown = async (signal) => {
+  console.log(`\n🛑 ${signal} received. Starting graceful shutdown...`);
 
-  server.close(async () => {
-    console.log('HTTP server closed');
-
-    io.close(() => {
-      console.log('Socket.io connections closed');
-    });
-
-    await disconnectDB();
-
-    console.log('Graceful shutdown complete');
-    process.exit(0);
+  // 1. Stop accepting new connections
+  server.close(() => {
+    console.log('   ✅ HTTP server closed');
   });
 
-  setTimeout(() => {
-    console.error('Forced shutdown after timeout');
-    process.exit(1);
-  }, 10000);
+  // 2. Close Socket.io connections
+  if (io) {
+    io.close(() => {
+      console.log('   ✅ Socket.io connections closed');
+    });
+  }
+
+  // 3. Close database connection
+  try {
+    const mongoose = require('mongoose');
+    await mongoose.connection.close();
+    console.log('   ✅ MongoDB connection closed');
+  } catch (err) {
+    console.error('   ❌ Error closing MongoDB:', err.message);
+  }
+
+  // 4. Exit
+  console.log('👋 Shutdown complete. Goodbye!');
+  process.exit(0);
 };
 
-process.on('SIGTERM', () => shutdown('SIGTERM'));
-process.on('SIGINT', () => shutdown('SIGINT'));
+// Listen for termination signals
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
-process.on('unhandledRejection', (err) => {
-  console.error('UNHANDLED REJECTION:', err.message);
-  shutdown('UNHANDLED_REJECTION');
+// Handle uncaught errors in production
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('❌ Unhandled Rejection:', reason);
+  // Don't crash in production — log and continue
+  if (process.env.NODE_ENV !== 'production') {
+    process.exit(1);
+  }
 });
 
-process.on('uncaughtException', (err) => {
-  console.error('UNCAUGHT EXCEPTION:', err.message);
-  shutdown('UNCAUGHT_EXCEPTION');
+process.on('uncaughtException', (error) => {
+  console.error('❌ Uncaught Exception:', error);
+  // Must exit on uncaught exception
+  gracefulShutdown('UNCAUGHT_EXCEPTION');
 });
-
 startServer();

@@ -10,6 +10,8 @@ const { apiLimiter } = require('./middleware/rateLimiter');
 const { conditionalCsrf } = require('./middleware/csrf');
 const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 
+const { compressionMiddleware, responseTime, apiCacheControl } = require('./middleware/performance');
+
 // Import route files
 const authRoutes = require('./routes/auth.routes');
 const contestRoutes = require('./routes/contest.routes');
@@ -79,14 +81,43 @@ if (config.isDev()) {
 }
 
 // ===== HEALTH CHECK ROUTE =====
-app.get('/api/health', (req, res) => {
-  res.status(200).json({
+// Health check — detailed for production monitoring
+app.get('/api/health', async (req, res) => {
+  const mongoose = require('mongoose');
+
+  const healthcheck = {
     success: true,
-    message: 'CodeBattle API is running',
-    environment: config.NODE_ENV,
-    timestamp: new Date().toISOString(),
-  });
+    message: 'Server is healthy',
+    data: {
+      status: 'ok',
+      timestamp: new Date().toISOString(),
+      uptime: Math.floor(process.uptime()) + 's',
+      environment: process.env.NODE_ENV || 'development',
+      version: '1.0.0',
+      services: {
+        server: 'running',
+        database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+      },
+      memory: {
+        used: Math.round(process.memoryUsage().heapUsed / 1024 / 1024) + 'MB',
+        total: Math.round(process.memoryUsage().heapTotal / 1024 / 1024) + 'MB',
+      },
+    },
+  };
+
+  // If DB is disconnected, still return 200 but flag it
+  if (mongoose.connection.readyState !== 1) {
+    healthcheck.data.status = 'degraded';
+    healthcheck.message = 'Server running but database disconnected';
+  }
+
+  res.status(200).json(healthcheck);
 });
+
+// Performance middleware
+app.use(compressionMiddleware);
+app.use(responseTime);
+app.use(apiCacheControl);
 
 // ===== API ROUTES =====
 app.use('/api/auth', authRoutes);

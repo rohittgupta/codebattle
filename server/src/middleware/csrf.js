@@ -8,27 +8,32 @@ const config = require('../config/environment');
 // 3. Server validates that header token matches cookie token
 
 const {
-  generateToken,          // Function to generate CSRF token
-  doubleCsrfProtection,   // Middleware to validate CSRF token
+  generateCsrfToken,        // v4 API: was "generateToken" in v2/v3
+  doubleCsrfProtection,     // Middleware to validate CSRF token
 } = doubleCsrf({
   getSecret: () => config.CSRF_SECRET,
+  getSessionIdentifier: (req) => {
+    // Use the JWT token from cookies as session identifier
+    // Falls back to IP if no token (e.g., before login)
+    return req.cookies?.token || req.ip || 'anonymous';
+  },
   cookieName: 'x-csrf-token',
   cookieOptions: {
     httpOnly: false,        // Client needs to READ this cookie
-    sameSite: 'strict',
+    sameSite: 'lax',
     secure: process.env.HTTPS_ENABLED === 'true',
     path: '/',
   },
-  getTokenFromRequest: (req) => {
+  getCsrfTokenFromRequest: (req) => {
     // Token can come from header or body
-    return req.headers['x-csrf-token'] || req.body._csrf;
+    return req.headers['x-csrf-token'] || req.body?._csrf;
   },
 });
 
 // Middleware to generate and send CSRF token
 // Client calls GET /api/auth/csrf-token first
 const csrfTokenGenerator = (req, res) => {
-  const token = generateToken(req, res);
+  const token = generateCsrfToken(req, res);
   res.json({
     success: true,
     message: 'CSRF token generated',
@@ -69,5 +74,5 @@ const conditionalCsrf = (req, res, next) => {
 module.exports = {
   conditionalCsrf,
   csrfTokenGenerator,
-  generateToken,
+  generateCsrfToken,
 };
